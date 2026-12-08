@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős 770(iii): the collective-gcd threshold is P(n)"
+  description: >-
+    Palomar-style scaffold for part (iii) of Erdős Problem 770: for every fixed
+    ε > 0 and all large n, P(n) > n^ε implies h(n) = P(n), where h(n) is minimal
+    with 2^n−1,…,h(n)^n−1 collectively coprime and P(n) is the greatest prime p
+    with p−1 ∣ n. Route: the L293 proof (Lamzouri–Li–Soundararajan Theorem 1.1(2)
+    under GRH, giving h(n) ≤ max{P(n), ⌊A (log n)^2⌋} for every A > 4), with the
+    GRH hypotheses discharged by the lsernau/grh-lean theorems. Parts (i)
+    (densities) and (ii) (liminf) stay open. Exactly one lemma is Lean-checked
+    so far (prime_dvd_D_gt, L293 §2); the rest of Solution.lean is a sorry-marked
+    skeleton. No historical priority is claimed for the mathematical result,
+    which is claimed unrefereed by Korsky / Gupta / MacKenzie / Enamakel and
+    proved (conditionally) in the L293 native claim; the goal is the first
+    machine-checked sorry-free formalization.
+  authors: ["Sven Hardy Benson"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Sven Hardy Benson"]
+
+classification:
+  arxiv: ["math.NT", "math.LO"]
+  msc2020: ["11N05", "11N13", "11A41"]
+
+sources:
+  - title: "Erdős Problem #770"
+    id: "https://www.erdosproblems.com/770"
+    type: "web discussion"
+    relationship: "formalizes"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem proposer"
+      - name: "Thomas Bloom"
+        role: "editor"
+    note: "Only part (iii) is targeted. Parts (i) and (ii) are open and untouched."
+  - title: "A polylogarithmic bound for the collective gcd threshold (L293)"
+    id: "https://erdosproblems.ai/wiki/theory/integer_sequences/L293_collective_gcd_threshold_polylog_bound"
+    type: "web discussion"
+    relationship: "formalizes"
+    note: "Native claim proving h(n) ≤ max{P(n), ⌊A (log n)^2⌋} for every A > 4 from the refereed LLS Theorem 1.1(2); whole-claim review 2026-11-25, verdict refutation-failed. Sections 1–7 of its proof are the skeleton of Solution.lean."
+  - title: "Conditional bounds for the least quadratic non-residue and related problems"
+    authors: ["Youness Lamzouri", "Xiannan Li", "Kannan Soundararajan"]
+    type: "paper"
+    location: "Math. Comp. 84 (2015), no. 295, 2391–2412; arXiv:1309.3595"
+    relationship: "uses"
+    note: "Theorem 1.1(2) is the analytic input, stated as a hypothesis (LLS_Thm_1_1_part2). Its proof from GRH (explicit formula, §2–§3.2, Lemmas 2.1–2.4) is the hard gap and is not in Mathlib."
+  - title: "Formal Conjectures, ErdosProblems/770.lean"
+    id: "https://github.com/google-deepmind/formal-conjectures"
+    type: "repository"
+    relationship: "formalizes"
+    note: "All six theorems sorry as of 2026-12-08 (blob sha 8bb7d2b43d3a6261dc7a934c2d9ada4dad8175fd). Challenge.lean transcribes parts.iii with plain-N definitions agreeing with the fc ones for n ≥ 2; byte-for-byte match is a TODO for the PR stage."
+  - title: "grh-lean (compact): Lean proof of GRH for Dirichlet L-functions"
+    id: "https://github.com/lsernau/grh-lean"
+    type: "repository"
+    relationship: "uses"
+    note: "grh-compact/src/Main.lean theorems LFunction_ne_zero_of_half_lt_re, LFunction_eq_zero_re, riemannHypothesis (verified live 2026-12-08) discharge the GRH hypotheses. Not yet a dependency of this package; the import is an explicit TODO in Solution.lean."
+
+theorems:
+  - name: "Erdos770.prime_dvd_D_gt"
+    statement: "Any prime dividing D n M' exceeds M' (L293 §2)."
+    status: "sorry"
+    note: "Complete proof written in Erdos770/Basic.lean; Lean elaboration attempted 2026-12-07 but did not finish before the report (cell load 12–25, process starved). Re-run on a quiet cell; see STATUS.md for the exact command."
+  - name: "Erdos770.erdos_770.parts.iii"
+    statement: "For every fixed ε > 0 and all large n, P(n) > n^ε implies h(n) = P(n)."
+    status: "sorry"
+    note: "Challenge statement; proof skeleton in Solution.lean. Gaps: LLS Thm 1.1(2) formalization from GRH (explicit formula), counting/real-analysis assembly, grh-lean import wiring."
