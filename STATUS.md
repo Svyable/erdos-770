@@ -2,6 +2,56 @@
 
 Date: 2026-12-07 (evening). Package: `~/workspace/erdos-cook/grh-conditional/erdos-770/`.
 No repo, no PR, no push, no submissions. Toolchain `v4.35.0-rc2`.
+
+## Addendum — Burner 3H7 (2026-12-08)
+
+**Repo note:** `Svyable/erdos-770` now EXISTS (created 2026-12-08, description
+"Erdos 770 (iii): unconditional h(n) bound via verified Dirichlet GRH - first
+machine-checked proof in progress"; scaffold files pushed, sorry-marked TODOs).
+This burner still worked locally only, per its brief — nothing pushed from here.
+The local package and the repo scaffold are the same content; keep them in sync
+before any CI use.
+
+**Attempt 3 — `prime_dvd_D_gt` elaboration (this session):**
+`LE AN_PATH=$(cat /tmp/leanpath_770.txt) ~/.elan/bin/lean Erdos770/Basic.lean`,
+launched with a 1500s timeout. After ~5 min wall the process had accumulated
+~5s CPU (~2% of one core) and produced no output; cell load 9.79 on 4 cores
+with ~10 concurrent Lean jobs from other burners (514 Hall, 1168 fc port, 291,
+985, 1046, …). Same starvation rate as attempts 1–2. **Killed deliberately;
+the lemma remains written, NOT Lean-checked.** Retry on a quiet cell or via CI
+(the repo now exists, so CI is available — needs a PR, which needs Sven's tap).
+
+**Written work this session (all written-only, in `Solution.lean`):** full proof
+sketches added to the docstrings of `P_le_h`, `subgroup_card_le`,
+`choose_lower_pow`, `log_q_gt_sqrt`; new lemma `D_n_add_one`
+(`D n (n + 1) = 1`, the nonemptiness step for `P_le_h`) stated with a complete
+sketch. New file `research/ExplicitFormulaGap.md` — precise specification of
+the analytic core as a standalone project.
+
+**Hard-gap verdict — LLS feasible / fallback / blocked:**
+BLOCKED-level hard, and **do NOT pivot to the fallback**. Both routes need the
+explicit formula for `ψ(x, χ)` under GRH, which is not in Mathlib (no explicit
+formula, no zero counting `N(T, χ)`, no Perron). The `(log n)^8` fallback
+saves only the LLS §§2–3.2 refinement (maybe 20–30% of the analytic work);
+the explicit-formula core — the blocker — is identical. The fallback is
+easier mathematics but the same missing foundation. If the explicit formula
+is ever formalized, do the LLS route first (stronger bound, refereed input).
+The honest shippable milestone now is `erdos_770_iii_of_lls`: part (iii)
+proved from the precisely stated LLS hypothesis, all other steps Lean-checked
+— labeled conditional, not unconditional. The explicit-formula project also
+unblocks #985, #695, #462: one foundation, four targets.
+
+**Novelty re-check (live, 2026-12-08):** still PROCEED.
+- erdosproblems.com/770 (crawled 2026-11-28): OPEN, 1 proof claim (Zeng,
+  `ε > 1/2` only), 0 proof expositions. No refereed unconditional proof.
+- formal-conjectures `770.lean` at main `599cfdf`: still 6 × `sorry`.
+- LLS paper confirmed: arXiv:1309.3595, Lamzouri–Li–Soundararajan,
+  "Conditional bounds for the least quadratic non-residue and related
+  problems", Math. Comp. 84 (2015), v3 Dec 2016.
+- Race competitor: `senamakel/erdos-770` (updated 2026-11-26), 8–15
+  `native_decide` axioms on its unconditional theorems — it has not
+  formalized the analytic input either; no competitor has the explicit
+  formula. First sorry-free, axiom-clean proof still requires it, for everyone.
 Grounding: `README.md` (coordinator, 2026-12-08) + L293 proof read in full this session.
 
 ## What was Lean-checked

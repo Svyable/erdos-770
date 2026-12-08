@@ -58,14 +58,50 @@ namespace Erdos770
 
 /-- L293 §1: `P n ≤ h n` for every `n ≥ 2`. Fermat's little theorem:
 if `p = P n` and `M' < p`, then `p ∣ k ^ n - 1` for every `2 ≤ k ≤ M'`,
-so `D n M' ≥ p > 1`. -/
+so `D n M' ≥ p > 1`.
+
+Written proof (not yet Lean-checked). Let `p = P n` and
+`S = {M' | 2 ≤ M' ∧ D n M' = 1}`, so `h n = sInf S`.
+(i) `S` is nonempty: `D_n_add_one` below gives `n + 1 ∈ S`.
+(ii) `p` is a lower bound of `S`: take `M' ∈ S` and suppose `M' < p`.
+For every `a` with `2 ≤ a ≤ M'` we have `a < p`, hence `gcd a p = 1`;
+by Fermat `a ^ (p - 1) ≡ 1 [MOD p]`, and `p - 1 ∣ n` by definition of
+`P`, so `a ^ n ≡ 1 [MOD p]`, i.e. `p ∣ a ^ n - 1`. Hence
+`p ∣ D n M' = 1`, contradicting `p ≥ 2`.
+So `M' ≥ p` for all `M' ∈ S`, and `p ≤ sInf S = h n` by
+`Nat.le_sInf` (nonempty case). The Fermat step uses
+`ZMod.pow_card_sub_one_eq_one`; the `p - 1 ∣ n` step is the definition
+of `P` (via `sSup` of `{p | p.Prime ∧ p - 1 ∣ n}` — note `P n` needs
+its defining property `P n ∈ {p | p.Prime ∧ p - 1 ∣ n}` proved from
+`Nat.sSup_mem` + finiteness of the set, a small step of its own). -/
 theorem P_le_h {n : ℕ} (hn : 2 ≤ n) : P n ≤ h n := by
+  sorry
+
+/-- Nonemptiness of the defining set of `h`: `D n (n + 1) = 1`.
+Written proof (not yet Lean-checked). Suppose a prime `q ∣ D n (n + 1)`.
+By `Erdos770.prime_dvd_D_gt`, `q > n + 1`, so the residues
+`1, 2, …, n + 1` mod `q` are `n + 1` distinct elements of
+`ker (x ↦ x ^ n)` in `F_qˣ` (each `a ^ n ≡ 1 [MOD q]`, for `a = 1`
+trivially and for `2 ≤ a ≤ n + 1` because `q ∣ D n (n + 1)`).
+But `|ker| = gcd (n, q - 1) ≤ n` by `subgroup_card_le` — contradiction.
+Hence no prime divides `D n (n + 1)`, so it is `1`. -/
+theorem D_n_add_one {n : ℕ} (hn : 1 ≤ n) : D n (n + 1) = 1 := by
   sorry
 
 /-- L293 §3.1: the kernel `H = {x ∈ F_qˣ : x ^ n = 1}` has
 `|H| = gcd(n, q - 1) ≤ n`. `F_qˣ` is cyclic
 (`IsCyclic (ZMod q)ˣ` is in Mathlib for finite fields); in a cyclic group of
-order `m` the equation `x ^ n = 1` has exactly `gcd(n, m)` solutions. -/
+order `m` the equation `x ^ n = 1` has exactly `gcd(n, m)` solutions.
+
+Written proof (not yet Lean-checked). Take a generator `g` of `(ZMod q)ˣ`
+(`IsCyclic.exists_generator`). Every `x` is `g ^ k` for a unique
+`k ∈ Finset.range (q - 1)`; `x ^ n = 1` iff `(q - 1) ∣ k * n` iff
+`(q - 1) / gcd (n, q - 1) ∣ k`. The admissible `k` in `range (q - 1)` are
+exactly the multiples of `(q - 1) / gcd (n, q - 1)`, of which there are
+`gcd (n, q - 1) ≤ n`. The counting is over the subtype
+`{x : (ZMod q)ˣ // x ^ n = 1}`; the bijection `k ↦ g ^ k` needs the
+generator's order to be `q - 1` (`ZMod.card_units_eq_totient` /
+`orderOf` of the generator). -/
 theorem subgroup_card_le {q n : ℕ} (hq : q.Prime) :
     Fintype.card {x : (ZMod q)ˣ // x ^ n = 1} ≤ n := by
   sorry
@@ -94,7 +130,20 @@ def LLS_Thm_1_1_part2 : Prop :=
 /-- L293 §4.1: with `M' ≥ 3000`, `q ∣ D n M'`, and `H = ker(x ↦ x ^ n)`
 proper, the LLS input gives a prime `ℓ ≤ (log q)²` outside `H`; since
 `ℓ ≤ M'` would put it in `H` (L293 §3.2), `ℓ > M'`, hence
-`log q > √M'`, i.e. `q > e ^ √M'`. -/
+`log q > √M'`, i.e. `q > e ^ √M'`.
+
+Written proof (not yet Lean-checked). Apply `hLLS` to `q`, `H`: need the
+hypothesis "no prime below `(log q)²` divides `q`" — here `q` is itself
+prime (add a `hq : q.Prime` hypothesis at use site; the only prime
+dividing `q` is `q`, and `q > M' ≥ 3000` while `(log q)² < q` for
+`q ≥ 3000`, so no prime below `(log q)²` divides `q`). Get a prime
+`ℓ ≤ (log q)²` with every unit of residue `ℓ` outside `H`. If `ℓ ≤ M'`
+then `ℓ ∈ Finset.Icc 2 M'` (as `ℓ ≥ 2`), so `q ∣ ℓ ^ n - 1` by
+`Finset.gcd_dvd` on `hqD`, i.e. the unit `(ℓ : ZMod q)ˣ` satisfies
+`x ^ n = 1`, i.e. it lies in `H` by `hHker` — contradiction. Hence
+`ℓ > M'`, so `(log q)² ≥ ℓ > M'` and `log q > Real.sqrt M'`
+(`Real.lt_sqrt` / `Real.sqrt_lt_sqrt`, using `0 ≤ Real.log q` from
+`q ≥ 3000`). -/
 theorem log_q_gt_sqrt {n M' q : ℕ} (hLLS : LLS_Thm_1_1_part2)
     (hM : 3000 ≤ M') (hqD : q ∣ D n M')
     (H : Subgroup (ZMod q)ˣ) (hHker : ∀ x : (ZMod q)ˣ, x ∈ H ↔ x ^ n = 1)
@@ -104,7 +153,19 @@ theorem log_q_gt_sqrt {n M' q : ℕ} (hLLS : LLS_Thm_1_1_part2)
 
 /-- L293 §5, counting step: `(N / r) ^ r ≤ Nat.choose N r` for `1 ≤ r ≤ N`.
 Proved in L293 via `∏_{i<r} (N - i) / (r - i) ≥ (N / r) ^ r`. Elementary;
-no such lower bound is a named Mathlib lemma (see `STATUS.md`). -/
+no such lower bound is a named Mathlib lemma (see `STATUS.md`).
+
+Written proof (not yet Lean-checked). Work in `ℝ`:
+`Nat.choose N r = ∏_{i ∈ range r} (N - i) / (r - i)` — via
+`Nat.descFactorial_eq_factorial_mul_choose` (`N.descFactorial r = r ! *
+Nat.choose N r`) and `Nat.descFactorial` as the product
+`∏_{i ∈ range r} (N - i)`, with `r ! = ∏_{i ∈ range r} (r - i)`
+(`Finset.prod_range_sub` style / reverse product). Each factor satisfies
+`(N - i) / (r - i) ≥ N / r` for `i < r`: cross-multiplying (all terms
+nonneg, `r - i > 0`), `r * (N - i) ≥ N * (r - i)` iff `N * i ≥ r * i`
+iff `N ≥ i`, true since `i < r ≤ N`. Hence the product is `≥ (N / r) ^ r`
+(`Finset.prod_le_prod` / `pow_le_pow_left₀` over the constant product).
+Cast back to `ℕ` via `Nat.cast_le`. -/
 theorem choose_lower_pow {N r : ℕ} (hr : 1 ≤ r) (hrN : r ≤ N) :
     ((N : ℝ) / r) ^ r ≤ Nat.choose N r := by
   sorry
